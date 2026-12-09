@@ -1,0 +1,18 @@
+{
+  "last_updated": 1796851567,
+  "ttl": 10,
+  "data": {
+    "system_id": "MEX",
+    "language": "en",
+    "name": "Ecobici",
+    "short_name": "Ecobici",
+    "operator": "BKT",
+    "url": "http://www.ecobici.cdmx.gob.mx",
+    "purchase_url": "",
+    "start_date": "2022-06-19",
+    "phone_number": "",
+    "email": "",
+    "license_url": "",
+    "timezone": "GMT-06:00"
+  }
+}

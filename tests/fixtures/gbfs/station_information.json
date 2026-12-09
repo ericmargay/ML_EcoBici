@@ -1,0 +1,93 @@
+{
+  "last_updated": 1796851579,
+  "ttl": 10,
+  "data": {
+    "stations": [
+      {
+        "station_id": "1",
+        "external_id": "e961269c-34c4-4b70-8e30-a51aa95a8429",
+        "name": "CE-710 Molino del Rey - Glorieta de la Lealtad",
+        "short_name": "710",
+        "lat": 19.416795,
+        "lon": -99.192508,
+        "rental_methods": [
+          "CREDITCARD",
+          "KEY"
+        ],
+        "capacity": 39,
+        "electric_bike_surcharge_waiver": false,
+        "is_charging": false,
+        "eightd_has_key_dispenser": false,
+        "has_kiosk": true
+      },
+      {
+        "station_id": "14",
+        "external_id": "1995f5cd-611e-4571-832d-57f4d19ffc57",
+        "name": "CE-022 Reforma - Manchester",
+        "short_name": "022",
+        "lat": 19.424784,
+        "lon": -99.172119,
+        "rental_methods": [
+          "CREDITCARD",
+          "KEY"
+        ],
+        "capacity": 35,
+        "electric_bike_surcharge_waiver": false,
+        "is_charging": false,
+        "eightd_has_key_dispenser": false,
+        "has_kiosk": true
+      },
+      {
+        "station_id": "291",
+        "external_id": "ed597ddf-07b6-4dcb-ab00-c95ffca1eb58",
+        "name": "CE-011 Río Amazonas - Río Lerma",
+        "short_name": "011",
+        "lat": 19.431192,
+        "lon": -99.163546,
+        "rental_methods": [
+          "CREDITCARD",
+          "KEY"
+        ],
+        "capacity": 0,
+        "electric_bike_surcharge_waiver": false,
+        "is_charging": false,
+        "eightd_has_key_dispenser": false,
+        "has_kiosk": true
+      },
+      {
+        "station_id": "313",
+        "external_id": "1a204c99-bfb4-42df-bba4-24a1cd9ddc22",
+        "name": "CE-266-267 Jesús García - Carlos J. Meneses",
+        "short_name": "266-267",
+        "lat": 19.444031,
+        "lon": -99.152187,
+        "rental_methods": [
+          "CREDITCARD",
+          "KEY"
+        ],
+        "capacity": 75,
+        "electric_bike_surcharge_waiver": false,
+        "is_charging": false,
+        "eightd_has_key_dispenser": false,
+        "has_kiosk": true
+      },
+      {
+        "station_id": "374",
+        "external_id": "95aafea1-c3ef-47c3-aa85-dceaeab4a72d",
+        "name": "CE-078 Benjamín Hill - Tamaulipas",
+        "short_name": "078",
+        "lat": 19.407512,
+        "lon": -99.177361,
+        "rental_methods": [
+          "CREDITCARD",
+          "KEY"
+        ],
+        "capacity": 35,
+        "electric_bike_surcharge_waiver": false,
+        "is_charging": false,
+        "eightd_has_key_dispenser": false,
+        "has_kiosk": true
+      }
+    ]
+  }
+}
