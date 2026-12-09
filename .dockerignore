@@ -1,0 +1,10 @@
+# Allow-list: only what the image needs enters the build context.
+# Keeps data/, notes/, .git and the virtualenv out of the image and out of the build upload.
+*
+!pyproject.toml
+!uv.lock
+!README.md
+!LICENSE
+!src/
+!systems/
+**/__pycache__

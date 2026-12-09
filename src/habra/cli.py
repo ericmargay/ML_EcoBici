@@ -75,3 +75,66 @@ def trips_build_demand(
         build_demand_table(
             config, first=first, last=last, data_root=root, client=client, echo=typer.echo
         )
+
+
+# ---------------------------------------------------------------- live feeds
+
+gbfs_app = typer.Typer(no_args_is_help=True, help="Live GBFS feeds: discovery and the collector.")
+app.add_typer(gbfs_app, name="gbfs")
+
+
+@gbfs_app.command("discover")
+def gbfs_discover(system: SystemOption = "ecobici_cdmx") -> None:
+    """Compare the feed URLs pinned in system.yaml with the live discovery file."""
+    from habra.gbfs.models import DiscoveryFeed
+    from habra.http import send, with_retries
+
+    config = load_system(system)
+    with make_client() as client:
+        response = with_retries(lambda: send(client, "GET", str(config.gbfs.discovery_url)))
+    live = DiscoveryFeed.model_validate_json(response.content).feed_urls(config.gbfs.language)
+    changed = False
+    for name, schedule in config.gbfs.feeds.items():
+        same = live.get(name) == str(schedule.url)
+        changed |= not same
+        typer.echo(f"{'ok' if same else 'CHANGED':8} {name:20} {live.get(name, '(not published)')}")
+    for name in sorted(set(live) - set(config.gbfs.feeds)):
+        typer.echo(f"{'unused':8} {name:20} {live[name]}")
+    if changed:
+        raise typer.Exit(code=1)
+
+
+@gbfs_app.command("collect")
+def gbfs_collect(
+    system: SystemOption = "ecobici_cdmx",
+    once: Annotated[
+        bool, typer.Option(help="Fetch the feeds due this minute and exit (for a scheduler).")
+    ] = False,
+    data_root: DataDirOption = None,
+) -> None:
+    """Record the live feeds: raw snapshots under raw/, validated ones under published/."""
+    import signal
+    import threading
+    from datetime import UTC, datetime
+
+    from habra.gbfs.collector import Collector, run_loop
+    from habra.io.blobs import LocalBlobStore
+    from habra.io.messaging import LocalPublisher
+    from habra.logs import configure_logging
+
+    configure_logging()
+    config = load_system(system)
+    root = data_root or data_dir()
+    with make_client(timeout_seconds=20.0) as client:
+        collector = Collector(
+            config, client, LocalBlobStore(root), LocalPublisher(root / "published")
+        )
+        if once:
+            results = collector.poll(collector.due_feeds(datetime.now(UTC)))
+            if not all(result.ok for result in results):
+                raise typer.Exit(code=1)
+            return
+        stop = threading.Event()
+        signal.signal(signal.SIGTERM, lambda *_: stop.set())
+        signal.signal(signal.SIGINT, lambda *_: stop.set())
+        run_loop(collector, sleep=stop.wait, should_stop=stop.is_set)

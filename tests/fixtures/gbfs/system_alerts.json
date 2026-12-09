@@ -1,0 +1,16 @@
+{
+  "last_updated": 1796851567,
+  "ttl": 10,
+  "data": {
+    "alerts": [
+      {
+        "alert_id": "87",
+        "type": "OTHER",
+        "url": "https://ecobici.cdmx.gob.mx/en/map/",
+        "summary": "Ecobici Notice",
+        "description": "Due to signage and bollard installation work, the following stations will be temporarily out of service: 295, 279, 321, 404, 409. Please consult the map.",
+        "last_updated": 1796850212
+      }
+    ]
+  }
+}
