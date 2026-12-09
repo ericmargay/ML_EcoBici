@@ -22,9 +22,19 @@ RUN uv sync --locked --no-dev --no-editable
 
 # ---------------------------------------------------------------- runtime: no uv, no build tools
 FROM python:3.13-slim-trixie@sha256:168d3a5d10f2152f8e8d77b6843ac82c22a846cfefeef7afdf9aa630404e82a7 AS runtime
-RUN useradd --create-home --uid 10001 habra \
+# Security updates published after the base image was built (its digest is pinned, its Debian
+# packages can be older than the fixes). No package installer at run time: the virtualenv has
+# everything the app needs, and pip only adds attack surface.
+# A numeric user lets Kubernetes verify that the container does not run as root (runAsNonRoot).
+RUN apt-get update \
+    && apt-get upgrade --yes --no-install-recommends \
+    && rm -rf /var/lib/apt/lists/* \
+    && python -m pip uninstall --yes --quiet pip \
+    && rm -f /usr/local/lib/python3.13/ensurepip/_bundled/pip-*.whl \
+    && groupadd --gid 10001 habra \
+    && useradd --create-home --uid 10001 --gid 10001 habra \
     && mkdir /data \
-    && chown habra /data
+    && chown 10001:10001 /data
 COPY --from=build /opt/venv /opt/venv
 COPY systems /app/systems
 ENV PATH=/opt/venv/bin:$PATH \
@@ -32,6 +42,6 @@ ENV PATH=/opt/venv/bin:$PATH \
     HABRA_SYSTEMS_DIR=/app/systems \
     HABRA_DATA_DIR=/data
 WORKDIR /app
-USER habra
+USER 10001:10001
 ENTRYPOINT ["habra"]
 CMD ["--help"]

@@ -11,6 +11,11 @@ TO ?= 2026-11
 # outside the repository, where `git clean -x` cannot reach them.
 COLLECTOR_DATA ?= $(HOME)/habra-bici-data
 IMAGE ?= habra-bici:dev
+DOCKER ?= docker
+CONTAINER := habra-collector
+# Exactly one poller at a time, whichever way it runs: two would double the requests per minute.
+pid_alive = [ -f "$(COLLECTOR_DATA)/collector.pid" ] && kill -0 "$$(cat "$(COLLECTOR_DATA)/collector.pid")" 2>/dev/null
+container_alive = [ -n "$$($(DOCKER) ps -q --filter name=^$(CONTAINER)$$ 2>/dev/null)" ]
 
 .PHONY: help
 help: ## List the targets
@@ -66,7 +71,8 @@ collect-once: ## Fetch the live feeds due this minute, once, into ./data
 .PHONY: collector-start
 collector-start: ## Record live snapshots in the background, into $(COLLECTOR_DATA)
 	@mkdir -p "$(COLLECTOR_DATA)"
-	@if [ -f "$(COLLECTOR_DATA)/collector.pid" ] && kill -0 "$$(cat "$(COLLECTOR_DATA)/collector.pid")" 2>/dev/null; then \
+	@if $(container_alive); then echo "the collector container is running: make docker-collector-stop first"; exit 1; fi
+	@if $(pid_alive); then \
 		echo "already running (pid $$(cat "$(COLLECTOR_DATA)/collector.pid"))"; \
 	else \
 		uv sync --locked --quiet; \
@@ -83,18 +89,29 @@ collector-stop: ## Stop the background collector (it finishes the current poll f
 
 .PHONY: collector-status
 collector-status: ## Is the collector running, and what did it record last?
-	@if [ -f "$(COLLECTOR_DATA)/collector.pid" ] && kill -0 "$$(cat "$(COLLECTOR_DATA)/collector.pid")" 2>/dev/null; then \
-		echo "running (pid $$(cat "$(COLLECTOR_DATA)/collector.pid"))"; else echo "not running"; fi
+	@if $(pid_alive); then echo "background process: running (pid $$(cat "$(COLLECTOR_DATA)/collector.pid"))"; \
+		else echo "background process: not running"; fi
+	@if $(container_alive); then echo "container: $$($(DOCKER) ps --filter name=^$(CONTAINER)$$ --format '{{.Status}}')"; \
+		else echo "container: not running"; fi
 	@echo "station_status snapshots: $$(find "$(COLLECTOR_DATA)/raw/gbfs" -name 'station_status-*' 2>/dev/null | wc -l | tr -d ' ')"
-	@tail -n 2 "$(COLLECTOR_DATA)/collector.log" 2>/dev/null || true
+	@if $(container_alive); then $(DOCKER) logs --tail 2 $(CONTAINER) 2>&1; \
+		else tail -n 2 "$(COLLECTOR_DATA)/collector.log" 2>/dev/null || true; fi
 
 # ---------------------------------------------------------------- container
 
 .PHONY: docker-build
 docker-build: ## Build the image
-	docker build -t $(IMAGE) .
+	$(DOCKER) build -t $(IMAGE) .
 
 .PHONY: docker-collector
 docker-collector: ## Run the collector in Docker instead (restarts with Docker), into $(COLLECTOR_DATA)
-	docker run -d --name habra-collector --restart unless-stopped \
+	@if $(pid_alive); then echo "the background collector is running: make collector-stop first"; exit 1; fi
+	@mkdir -p "$(COLLECTOR_DATA)"
+	$(DOCKER) run -d --name $(CONTAINER) --restart unless-stopped \
+		--log-opt max-size=10m --log-opt max-file=3 \
 		-v "$(COLLECTOR_DATA):/data" $(IMAGE) gbfs collect --system $(SYSTEM)
+
+.PHONY: docker-collector-stop
+docker-collector-stop: ## Stop and remove the collector container (it finishes the current poll first)
+	$(DOCKER) stop --time 30 $(CONTAINER)
+	$(DOCKER) rm $(CONTAINER)
