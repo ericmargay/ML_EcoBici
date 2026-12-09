@@ -10,6 +10,7 @@ TO ?= 2026-11
 # Live snapshots cannot be downloaded again later, so the long-running local collector keeps them
 # outside the repository, where `git clean -x` cannot reach them.
 COLLECTOR_DATA ?= $(HOME)/habra-bici-data
+IMAGE ?= habra-bici:dev
 
 .PHONY: help
 help: ## List the targets
@@ -50,7 +51,7 @@ secrets: ## Scan the whole git history for secrets (gitleaks, through pre-commit
 	uv run pre-commit run gitleaks --all-files
 
 .PHONY: ci
-ci: lint typecheck test audit ## What CI runs locally (CI also scans for secrets)
+ci: lint typecheck test audit ## What CI runs locally (CI also scans secrets and the image)
 
 # ---------------------------------------------------------------- data
 
@@ -86,3 +87,14 @@ collector-status: ## Is the collector running, and what did it record last?
 		echo "running (pid $$(cat "$(COLLECTOR_DATA)/collector.pid"))"; else echo "not running"; fi
 	@echo "station_status snapshots: $$(find "$(COLLECTOR_DATA)/raw/gbfs" -name 'station_status-*' 2>/dev/null | wc -l | tr -d ' ')"
 	@tail -n 2 "$(COLLECTOR_DATA)/collector.log" 2>/dev/null || true
+
+# ---------------------------------------------------------------- container
+
+.PHONY: docker-build
+docker-build: ## Build the image
+	docker build -t $(IMAGE) .
+
+.PHONY: docker-collector
+docker-collector: ## Run the collector in Docker instead (restarts with Docker), into $(COLLECTOR_DATA)
+	docker run -d --name habra-collector --restart unless-stopped \
+		-v "$(COLLECTOR_DATA):/data" $(IMAGE) gbfs collect --system $(SYSTEM)
