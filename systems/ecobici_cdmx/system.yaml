@@ -1,0 +1,52 @@
+# Ecobici, Mexico City's public bike share.
+# Everything the platform knows about this system is in this file.
+system_id: ecobici_cdmx
+name: Ecobici
+city: Ciudad de México
+# The feed's system_information says "GMT-06:00", which is not a time zone name. This is.
+timezone: America/Mexico_City
+
+attribution:
+  - source: ECOBICI, Gobierno de la Ciudad de México (historical trip files)
+    url: https://ecobici.cdmx.gob.mx/datos-abiertos/
+    licence: >-
+      No licence stated on the page. Related Ecobici datasets on datos.cdmx.gob.mx
+      (SEMOVI, ADIP) are published under CC BY 4.0.
+  - source: ECOBICI GBFS feed (live station status)
+    url: https://gbfs.mex.lyftbikes.com/gbfs/gbfs.json
+    licence: No licence stated in the feed (system_information.license_url is empty).
+
+gbfs:
+  discovery_url: https://gbfs.mex.lyftbikes.com/gbfs/gbfs.json
+  language: es
+  # Pinned from the discovery file, so a once-a-minute job does not fetch it every time.
+  # `habra gbfs discover ecobici_cdmx` checks that they still match.
+  feeds:
+    station_status:
+      url: https://gbfs.mex.lyftbikes.com/gbfs/es/station_status.json
+      every_minutes: 1
+    system_alerts:
+      url: https://gbfs.mex.lyftbikes.com/gbfs/es/system_alerts.json
+      every_minutes: 5
+    station_information:
+      url: https://gbfs.mex.lyftbikes.com/gbfs/es/station_information.json
+      every_minutes: 60
+    system_information:
+      url: https://gbfs.mex.lyftbikes.com/gbfs/es/system_information.json
+      every_minutes: 360
+
+trip_history:
+  adapter: ecobici_csv
+  catalog_url: https://ecobici.cdmx.gob.mx/datos-abiertos/
+  # The fleet introduced with the 2022 renewal (7-digit bike ids) first appears on 2022-08-12;
+  # from October 2022 on it is the only one in the files. See docs/data/ecobici-trip-history.md.
+  current_network_from: "2022-10"
+  # Longest trip we believe. 30-45 trips a month exceed it; in August 2022 about 10,000 do.
+  max_trip_hours: 24
+  # Whole-file rules, set from the 13 files read on 2026-12-09 (worst month: 2.8 %, 2022-08).
+  max_quarantine_share: 0.05
+  min_arrivals_in_month_share: 0.98
+
+demand:
+  interval_minutes: 5
+  network: current

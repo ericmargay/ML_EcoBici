@@ -4,6 +4,10 @@
 SHELL := /bin/bash
 .DEFAULT_GOAL := help
 
+SYSTEM ?= ecobici_cdmx
+FROM ?= 2026-08
+TO ?= 2026-11
+
 .PHONY: help
 help: ## List the targets
 	@grep -E '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  %-18s %s\n", $$1, $$2}'
@@ -44,3 +48,9 @@ secrets: ## Scan the whole git history for secrets (gitleaks, through pre-commit
 
 .PHONY: ci
 ci: lint typecheck test audit ## What CI runs locally (CI also scans for secrets)
+
+# ---------------------------------------------------------------- data
+
+.PHONY: demand
+demand: ## Build the demand table from real trip files: make demand FROM=2026-08 TO=2026-11
+	uv run habra trips build-demand --system $(SYSTEM) --from $(FROM) --to $(TO)
