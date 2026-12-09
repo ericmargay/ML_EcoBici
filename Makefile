@@ -68,6 +68,28 @@ demand: ## Build the demand table from real trip files: make demand FROM=2026-08
 collect-once: ## Fetch the live feeds due this minute, once, into ./data
 	uv run habra gbfs collect --system $(SYSTEM) --once
 
+# ---------------------------------------------------------------- preview site (needs Node 24)
+
+.PHONY: web-data
+web-data: ## Summarise the demand table into the files the site serves (web/public/data)
+	uv run habra web export --system $(SYSTEM) --from $(FROM) --to $(TO) --out web/public/data
+
+.PHONY: web-install
+web-install: ## Install the site's locked dependencies
+	cd web && npm ci
+
+.PHONY: web-dev
+web-dev: ## Run the site locally; like the real one, it reads the live feed once a minute
+	cd web && npm run dev
+
+.PHONY: web-test
+web-test: ## Lint, type-check and test the site; the recorded feed is replayed
+	cd web && npm run lint && npm run typecheck && npm test
+
+.PHONY: web-build
+web-build: ## Build the site into web/dist
+	cd web && npm run build
+
 .PHONY: collector-start
 collector-start: ## Record live snapshots in the background, into $(COLLECTOR_DATA)
 	@mkdir -p "$(COLLECTOR_DATA)"
