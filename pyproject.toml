@@ -1,0 +1,111 @@
+[project]
+name = "habra-bici"
+version = "0.1.0"
+description = "¿Habrá bici? Station-level bike and dock availability forecasts for Mexico City's Ecobici, on a small MLOps platform."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Eric Margay" }]
+requires-python = ">=3.13,<3.14"
+dependencies = [
+    "httpx>=0.29",
+    "pandas>=3.1",
+    "pyarrow>=26",
+    "pydantic>=2.14",
+    "pyyaml>=6.0.4",
+    "typer>=0.29",
+    "tzdata>=2026.6",
+]
+
+[project.scripts]
+habra = "habra.cli:app"
+
+[build-system]
+requires = ["uv_build>=0.13,<0.14"]
+build-backend = "uv_build"
+
+[tool.uv]
+required-version = ">=0.13"
+
+[tool.uv.build-backend]
+module-name = "habra"
+
+# ---------------------------------------------------------------- ruff
+[tool.ruff]
+line-length = 100
+target-version = "py313"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = [
+  "E", "W", "F",   # pycodestyle, pyflakes
+  "I",             # import order
+  "B",             # bugbear: likely bugs
+  "UP",            # modern syntax for the target version
+  "S",             # bandit: security smells
+  "SIM", "C4",     # simpler code
+  "DTZ",           # naive datetimes are bugs in a project that mixes UTC and local time
+  "PTH",           # pathlib over os.path
+  "N",             # naming
+  "PT",            # pytest style
+  "RUF",
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101"]  # assert is how pytest works
+
+# ---------------------------------------------------------------- mypy
+[tool.mypy]
+python_version = "3.13"
+strict = true
+files = ["src", "tests"]
+plugins = ["pydantic.mypy"]
+warn_unreachable = true
+
+[[tool.mypy.overrides]]
+# pyarrow ships no type information.
+module = ["pyarrow", "pyarrow.*"]
+ignore_missing_imports = true
+
+[tool.pydantic-mypy]
+init_forbid_extra = true
+init_typed = true
+warn_required_dynamic_aliases = true
+
+# ---------------------------------------------------------------- pytest
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = [
+  "-ra",
+  "--strict-markers",
+  "--strict-config",
+  # No test may touch the network: CI has no credentials and the recorded sample is the truth.
+  "--disable-socket",
+  "--allow-unix-socket",
+]
+markers = [
+  "slow: takes more than a few seconds",
+]
+filterwarnings = ["error"]
+
+[tool.coverage.run]
+source = ["habra"]
+branch = true
+
+[tool.coverage.report]
+show_missing = true
+skip_covered = true
+
+[dependency-groups]
+dev = [
+    "hypothesis>=6.170",
+    "mypy>=2.4",
+    "pandas-stubs>=3.1.2",
+    "pip-audit>=2.10",
+    "pre-commit>=4.7",
+    "pytest>=9.2",
+    "pytest-cov>=7.1",
+    "pytest-socket>=0.8.1",
+    "ruff>=0.17.6",
+    "types-pyyaml>=6.0.12",
+]

@@ -1,0 +1,27 @@
+# Local data and caches: never committed
+/data/
+# Personal working notes (Spanish), kept out of git on purpose
+/notes/
+
+# Python and tooling caches
+__pycache__/
+*.py[cod]
+.venv/
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+.hypothesis/
+.coverage
+coverage.xml
+htmlcov/
+dist/
+build/
+*.egg-info/
+
+# Interrupted downloads
+*.part
+
+# OS and editors
+.DS_Store
+.idea/
+.vscode/
