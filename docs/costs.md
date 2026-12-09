@@ -1,6 +1,8 @@
 # What it costs to run (draft)
 
-**Status on 2026-12-09: nothing runs in the cloud yet, so the cost is zero.**
+**Status on 2026-12-09: nothing runs in the cloud yet, so the cost is zero.** The preview
+map ([ADR 0006](adr/0006-preview-site-on-github-pages.md)) is served by GitHub Pages, at no
+cost.
 
 This draft estimates the monthly bill of the planned system. The prices were read on 2026-12-09
 from the official pricing pages linked at the end, in USD, for **us-central1**. Each figure is
@@ -50,7 +52,7 @@ A `make` target will turn these off and on, when they exist (GKE in M6, Dataflow
 |------|---------:|-------|
 | Vertex AI Pipelines | ~$5.5 a month | $0.03 a run + compute: 30 runs × 6 steps × 10 min on e2-standard-4 ($0.154/h) |
 | Egress to the internet (the public map) | ~$1 per 10 GiB | Premium tier, North America, after the first free GiB |
-| Claude on Vertex AI (M9) | priced in M9 | A few calls per evaluated challenger |
+| Language model on Vertex AI (M9) | priced in M9 | A few calls per evaluated challenger |
 
 ## Sources (read on 2026-12-09)
 
