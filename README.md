@@ -1,5 +1,7 @@
 # ¿Habrá bici?
 
+[![ci](https://github.com/ericmargay/ML_EcoBici/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/ericmargay/ML_EcoBici/actions/workflows/ci.yml)
+
 **Will there be a bike?** For every station of Ecobici, Mexico City's public bike share, this
 project will give two probabilities, 15, 30 and 60 minutes from now:
 
