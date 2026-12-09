@@ -138,3 +138,28 @@ def gbfs_collect(
         signal.signal(signal.SIGTERM, lambda *_: stop.set())
         signal.signal(signal.SIGINT, lambda *_: stop.set())
         run_loop(collector, sleep=stop.wait, should_stop=stop.is_set)
+
+
+# ---------------------------------------------------------------- preview site
+
+web_app = typer.Typer(no_args_is_help=True, help="The preview site: its static data.")
+app.add_typer(web_app, name="web")
+
+
+@web_app.command("export")
+def web_export(
+    first: Annotated[str, typer.Option("--from", help="First month of the demand table, YYYY-MM.")],
+    last: Annotated[str, typer.Option("--to", help="Last month of the demand table, YYYY-MM.")],
+    out: Annotated[Path, typer.Option(help="Folder the site serves its data from.")] = Path(
+        "web/public/data"
+    ),
+    system: SystemOption = "ecobici_cdmx",
+    data_root: DataDirOption = None,
+) -> None:
+    """Summarise the demand table into the files the site reads (system.json, profiles.json)."""
+    from habra.trips.build import demand_path
+    from habra.web.export import export_site_data
+
+    config = load_system(system)
+    demand_file = demand_path(data_root or data_dir(), config, first, last)
+    typer.echo(export_site_data(config, demand_file=demand_file, out_dir=out))

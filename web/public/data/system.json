@@ -1,0 +1,26 @@
+{
+  "contract": "site_system/1",
+  "system_id": "ecobici_cdmx",
+  "name": "Ecobici",
+  "city": "Ciudad de México",
+  "timezone": "America/Mexico_City",
+  "gbfs": {
+    "language": "es",
+    "station_information_url": "https://gbfs.mex.lyftbikes.com/gbfs/es/station_information.json",
+    "station_status_url": "https://gbfs.mex.lyftbikes.com/gbfs/es/station_status.json",
+    "status_refresh_seconds": 60
+  },
+  "attribution": [
+    {
+      "source": "ECOBICI, Gobierno de la Ciudad de México (historical trip files)",
+      "url": "https://ecobici.cdmx.gob.mx/datos-abiertos/",
+      "licence": "No licence stated on the page. Related Ecobici datasets on datos.cdmx.gob.mx (SEMOVI, ADIP) are published under CC BY 4.0."
+    },
+    {
+      "source": "ECOBICI GBFS feed (live station status)",
+      "url": "https://gbfs.mex.lyftbikes.com/gbfs/gbfs.json",
+      "licence": "No licence stated in the feed (system_information.license_url is empty)."
+    }
+  ],
+  "repository_url": "https://github.com/ericmargay/ML_EcoBici"
+}
