@@ -11,6 +11,7 @@ supersedes the old one.
 | [0003](0003-trip-history-ingestion.md) | Read trip files by position, never load rider columns, publish only aggregates | accepted |
 | [0004](0004-first-forecast-and-baselines.md) | Forecast demand, combine with live state; baselines ship first and stay | accepted |
 | [0005](0005-gbfs-collector.md) | Poll each feed at most once a minute; keep every snapshot raw | accepted |
+| [0006](0006-preview-site-on-github-pages.md) | Publish a static preview map on GitHub Pages before the forecasts exist | accepted |
 
 Decisions already taken that get their ADR in the milestone that implements them, after the
 facts they depend on (regions, prices, APIs) are checked again:
@@ -22,7 +23,7 @@ facts they depend on (regions, prices, APIs) are checked again:
 | BigQuery as the warehouse and Cloud SQL (PostgreSQL + PostGIS) as the online store | M1 |
 | One feature library for training, batch scoring and online serving | M2 |
 | Serving: FastAPI on Cloud Run (and GKE); batch versus online, with measured numbers | M2 |
-| Front end: React, TypeScript, an open map library without secret tokens | M2 |
+| Front end for the full product: report card, system health, WebSocket updates (stack and hosting of the preview: ADR 0006) | M2, M5 |
 | Promotion gate and scenario suite | M3 |
 | Orchestration with Vertex AI Pipelines, and when Airflow would be the better choice | M4 |
 | Release by canary (blue/green as the alternative) | M5 |
